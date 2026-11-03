@@ -5,21 +5,25 @@ import com.symplifica.employee_api.dto.employee.EmployeeResponseDto;
 import com.symplifica.employee_api.mapper.EmployeeMapper;
 import com.symplifica.employee_api.model.Employee;
 import com.symplifica.employee_api.repository.EmployeeRepository;
-import org.springframework.http.ResponseEntity;
+import com.symplifica.employee_api.service.api.OpenStreetMapClient;
+import com.symplifica.employee_api.service.api.OpenStreetMapResponse;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
 public class EmployeeService {
     private final EmployeeRepository employeeRespository;
     private final EmployeeMapper employeeMapper;
+    private final OpenStreetMapClient openStreet;
 
-    public EmployeeService(EmployeeRepository employeeRepo, EmployeeMapper mapper) {
+    public EmployeeService(EmployeeRepository employeeRepo, EmployeeMapper mapper, OpenStreetMapClient openStreet) {
         this.employeeRespository = employeeRepo;
         this.employeeMapper = mapper;
+        this.openStreet = openStreet;
     }
 
     // Get all employees
@@ -27,7 +31,7 @@ public class EmployeeService {
         List<Employee> employees = employeeRespository.findAll();
 
         return employees.stream()
-                .map(this::mapToResponseDto) // "en cada punto de la cinta, aplica este método mío a la caja que pasa"
+                .map(employee -> mapToResponseDto(employee,null))
                 .collect(Collectors.toList());
     }
 
@@ -36,14 +40,14 @@ public class EmployeeService {
         Employee employeeSelected = employeeRespository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
 
-        return mapToResponseDto(employeeSelected);
+        return mapToResponseDto(employeeSelected, employeeSelected.getCity());
     }
 
     // Create employee
     public EmployeeResponseDto addEmployee(EmployeeRequestDto employeeToCreate) {
         Employee employeeToEntity = mapToEntity(employeeToCreate);
 
-        return mapToResponseDto(employeeRespository.save(employeeToEntity));
+        return mapToResponseDto(employeeRespository.save(employeeToEntity), null);
     }
 
     // Update employee
@@ -62,7 +66,7 @@ public class EmployeeService {
 
         employeeRespository.save(employeeSelected);
 
-        return mapToResponseDto(employeeSelected);
+        return mapToResponseDto(employeeSelected, null);
     }
 
     // Delete employee
@@ -72,8 +76,24 @@ public class EmployeeService {
 
 
     // DTOs
-    private EmployeeResponseDto mapToResponseDto(Employee employeeToDto) {
-        return employeeMapper.toDto(employeeToDto);
+    private EmployeeResponseDto mapToResponseDto(Employee employeeToDto, String city) {
+        EmployeeResponseDto dto = employeeMapper.toDto(employeeToDto);
+
+        // Requets API
+        if(city != null) {
+            try {
+                List<OpenStreetMapResponse> coords = openStreet.requestOpenStreetMap(employeeToDto.getCity().toLowerCase());
+                if (coords != null) {
+                    dto.setLat(coords.getFirst().lat());
+                    dto.setLon(coords.getFirst().lon());
+                }
+            } catch (Exception e) {
+                dto.setLat(null);
+                dto.setLon(null);
+            }
+        }
+
+        return dto;
     }
 
     private Employee mapToEntity(EmployeeRequestDto dto) {

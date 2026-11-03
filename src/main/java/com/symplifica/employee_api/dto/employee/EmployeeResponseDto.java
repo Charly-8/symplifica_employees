@@ -14,5 +14,7 @@ public class EmployeeResponseDto {
     private String secondLastName;
     private String email;
     private String city;
-    private LocalDateTime Date;
+    private Double lon;
+    private Double lat;
+    private LocalDateTime date;
 }
