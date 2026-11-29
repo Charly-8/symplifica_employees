@@ -2,6 +2,7 @@ package com.symplifica.employee_api.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -31,6 +32,7 @@ public class Employee {
     @Column(name="city")
     private String city;
 
+    @CreationTimestamp
     @Column(name="creation_date")
     private LocalDateTime creationDate;
 }
