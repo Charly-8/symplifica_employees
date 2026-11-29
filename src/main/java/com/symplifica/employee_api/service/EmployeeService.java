@@ -9,9 +9,7 @@ import com.symplifica.employee_api.service.api.OpenStreetMapClient;
 import com.symplifica.employee_api.service.api.OpenStreetMapResponse;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -82,7 +80,7 @@ public class EmployeeService {
         // Requets API
         if(city != null) {
             try {
-                List<OpenStreetMapResponse> coords = openStreet.requestOpenStreetMap(employeeToDto.getCity().toLowerCase());
+                List<OpenStreetMapResponse> coords = openStreet.requestOpenStreetMap(city.toLowerCase());
                 if (coords != null) {
                     dto.setLat(coords.getFirst().lat());
                     dto.setLon(coords.getFirst().lon());
