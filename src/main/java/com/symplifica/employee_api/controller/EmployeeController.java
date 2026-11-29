@@ -36,7 +36,7 @@ public class EmployeeController {
     }
 
     // Update
-    @PostMapping("/{id}")
+    @PutMapping("/{id}")
     public EmployeeResponseDto updateEmployee(@PathVariable long id, @RequestBody EmployeeRequestDto employeeToUpdate) {
         return employeeService.updateEmployee(id, employeeToUpdate);
     }
